@@ -59,9 +59,12 @@ npm start          # = node server.js，监听 127.0.0.1:8808
 
 ```
 youtube-downloader/
-├── server.js                 后端：HTTP 服务 + yt-dlp 调度（2535 行，零第三方依赖）
+├── server.js                 后端入口：HTTP 路由与服务生命周期（零第三方依赖）
+├── lib/                      后端核心模块（配置/网络探测/解析/队列/更新/系统调用）
 ├── public/
-│   └── index.html            前端：单文件深色界面（样式与脚本全部内联）
+│   └── index.html            前端：单文件 Studio 界面（零 CDN，支持深浅色切换）
+├── tests/
+│   └── backend.test.js       后端单元与接口测试（node --test）
 ├── 启动下载器.bat             双击启动：单窗口，前台跑 server.js
 ├── 启动下载器(vbs备用).vbs    备用启动器：绕过 cmd.exe 直接 Run node
 ├── 创建桌面快捷方式.bat/.vbs   重建桌面 + 开始菜单快捷方式
@@ -74,6 +77,7 @@ youtube-downloader/
 ├── bin/                      ffmpeg.exe（不在 git 里，见 bin/README.md）
 ├── runtime/                  node / CPython / pot-server（不在 git 里）
 ├── downloads/                默认下载目录
+├── data/                     运行时任务历史记录（不在 git 里）
 ├── config.json               运行时生成的本机配置（不在 git 里）
 ├── config.example.json       配置样例
 └── package.json              npm script 入口

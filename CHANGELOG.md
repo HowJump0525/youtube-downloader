@@ -5,6 +5,46 @@
 
 ---
 
+## [2.0.0] — 2026-12-16
+
+大版本升级：后端模块化重构与全面可靠性优化 + Studio 级可访问前端重构。
+
+### 后端优化（零 npm 依赖模块化）
+
+- **模块化拆分**：将原 2535 行单体 `server.js` 拆分为 `lib/` 下 11 个职责单一的模块（`paths`、`config`、`network`、`runner`、`env`、`updater`、`errors`、`formats`、`probe`、`os`、`tasks`），保留全部原有 🔴 核心防踩坑规则
+- **修复多处并发与状态 Bug**：
+  - 真正解析 `--print after_move:FILEPATH:%(filepath)s`，并与 `[videoId]` 匹配协同，避免高并发时 `findProducedFile()` 误认邻近任务文件
+  - 重试退避（风控 30s/75s、403、PO Token 抖动）改回通过队列 `pump()` 调度并登记定时器，严格遵守并发上限且支持退避期间立即取消
+  - `/api/retry` 正确保留任务的 `wantThumbnail` 覆盖设置
+  - `/api/test-network` 显式传入代理覆盖环境，测试直连时不再受已配置代理环境变量污染
+  - 完整接入 `userAgent` 配置到解析与下载全链路
+- **性能优化**：
+  - `probeProxies()` 支持并发 `CONNECT` 握手验证（`?verify=1`），将多端口代理检测耗时从最长十几秒降至 3.5 秒内，并将真能连通 YouTube 的端口排在最前
+  - `getEnv()` 并发合并请求并并行探测 yt-dlp / ffmpeg / PO Token
+  - `performYtdlpUpdate()` 增加互斥锁，防止重复点击同时触发多个 `pip install`
+  - `/api/probe` 新增 5 分钟结果缓存（支持 `force: true` 强制刷新），并新增 `/api/probe-playlist` 轻量播放列表解析（`--flat-playlist`）与 `/api/health`
+- **持久化与校验**：
+  - 任务历史异步原子持久化到 `data/tasks.json`（服务重启后保留记录并将未完成任务标记为可重试）
+  - 配置保存采用临时文件原子替换 + 字段类型/格式白名单校验；静态文件服务采用 `path.relative()` 严格防路径穿越
+  - 新增 Windows 系统保留端口（`EACCES`）自动切换备用端口兜底，避免默认 `8808` 落入 Hyper-V/WinNAT 保留段时启动失败
+
+### 前端重构（Studio 美学与现代 Web 标准）
+
+- **Studio 双栏工作区**：桌面端左栏为链接解析台与画质检视器、右栏为固定随行下载队列（支持全部 / 进行中 / 已完成 / 失败筛选），移动端自动单栏重排（支持 320px 视口）
+- **主题与色彩系统**：保留默认 Studio 深色主题 + `#ff3b5c` 强调色，新增深色 / 浅色 / 跟随系统三态切换，适配 `color-scheme`、`light-dark()` 与 Windows 高对比度模式（`forced-colors`）
+- **原生现代交互组件**：
+  - 设置面板升级为分段式原生 `<dialog>` 模态框（常规与存储 / 画质与封装 / 网络与风控 / 组件与更新），支持 `Esc`、点击遮罩关闭及键盘方向键切换标签
+  - 批量下载与全部分辨率确认改用原生 `<dialog>` 确认框替代 `window.confirm()`
+  - 新增任务完整日志查看模态框（`/api/task` + 一键复制）、卡片「原始音轨（无损封装）」快捷入口、自定义 `User-Agent` 设置项、文件名模板预设与播放列表批量勾选面板
+  - 通知条升级为 Top Layer `[popover="manual"]` 栈式通知（含悬停/聚焦暂停计时与显式关闭，兼容不支持 Popover 的浏览器）
+- **可访问性与交互打磨**：采用语义化地标、显式 `<label>` 关联、`:focus-visible` 焦点环、`prefers-reduced-motion` 适配、中文输入法 `isComposing` 安全快捷键与进度条就地增量更新（无闪烁）
+
+### 测试与工程化
+
+- 新增 `tests/backend.test.js`（基于 Node 内置 `node:test`，覆盖配置校验、参数构建、进度与产物识别、错误分类及 HTTP API 集成测试）
+
+---
+
 ## [1.0.0] — 2026-11-01
 
 首次公开发布。把此前在本地迭代了约两个月的版本整理成可直接使用的仓库。

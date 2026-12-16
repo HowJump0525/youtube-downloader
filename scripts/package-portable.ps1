@@ -109,6 +109,7 @@ try {
         (Join-Path $Root '_diag'),
         (Join-Path $Root '_tmp_fix'),
         (Join-Path $Root 'dist'),
+        (Join-Path $Root 'data'),
         (Join-Path $Root 'downloads'),
         (Join-Path $Root 'runtime\venv'),
         (Join-Path $Root 'runtime\pot-server\build\build'),

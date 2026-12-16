@@ -1,12 +1,13 @@
 {
   "name": "youtube-downloader",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "本地 YouTube 视频下载器：零 npm 依赖的 Node 服务 + 单文件深色前端，支持 4K/8K、自动生成 PO Token、代理自适应",
+  "description": "本地 YouTube 视频下载器 v2.0：零 npm 依赖的模块化 Node 服务 + Studio 级可访问现代前端，支持 4K/8K、本地 PO Token、原声防串台与并发代理探测",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js",
+    "check": "node --check server.js && node --check lib/paths.js && node --check lib/config.js && node --check lib/network.js && node --check lib/runner.js && node --check lib/env.js && node --check lib/updater.js && node --check lib/errors.js && node --check lib/formats.js && node --check lib/probe.js && node --check lib/os.js && node --check lib/tasks.js",
+    "test": "node --test tests/backend.test.js",
     "deps": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-deps.ps1",
     "verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-deps.ps1",
     "package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-portable.ps1"
